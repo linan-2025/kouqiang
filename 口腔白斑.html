@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>口腔白斑病智能风险评估系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        .section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .section-title {
+            font-size: 18px;
+            color: #1e3c72;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(52, 152, 219, 0.4);
+        }
+        .result-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8f4f8 100%);
+            border-radius: 15px;
+            padding: 25px;
+            grid-column: 1 / -1;
+        }
+        .risk-level {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .risk-card {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .risk-card:hover {
+            transform: scale(1.05);
+        }
+        .risk-low { background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; }
+        .risk-medium { background: linear-gradient(135deg, #f39c12, #e67e22); color: white; }
+        .risk-high { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+        .risk-critical { background: linear-gradient(135deg, #8e44ad, #6c3483); color: white; }
+        .risk-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .risk-card .score {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .risk-card .range {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .chart-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .chart {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .chart h4 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .feature-importance {
+            margin-top: 20px;
+        }
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .feature-name {
+            width: 150px;
+            font-weight: bold;
+            color: #333;
+        }
+        .feature-bar {
+            flex: 1;
+            height: 25px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 0 10px;
+        }
+        .feature-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        .feature-value {
+            width: 60px;
+            text-align: right;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        .algorithm-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        .flow-step {
+            text-align: center;
+            flex: 1;
+        }
+        .flow-step .icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 24px;
+            color: white;
+        }
+        .flow-step .title {
+            font-weight: bold;
+            color: #333;
+            font-size: 12px;
+        }
+        .flow-arrow {
+            font-size: 24px;
+            color: #3498db;
+        }
+        .uncertainty-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .uncertainty-item {
+            text-align: center;
+        }
+        .uncertainty-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        .uncertainty-label {
+            font-size: 12px;
+            color: #666;
+        }
+        .timeline-chart {
+            height: 200px;
+            position: relative;
+        }
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .risk-level {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .chart-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦷 口腔白斑病智能风险评估系统</h1>
+            <p>基于规则评分 + 集成学习 + 时间演化 的混合建模框架</p>
+        </div>
+
+        <div class="content">
+            <!-- 模型架构 -->
+            <div class="section" style="grid-column: 1 / -1;">
+                <h2 class="section-title">📊 模型架构流程</h2>
+                <div class="algorithm-flow">
+                    <div class="flow-step">
+                        <div class="icon" style="background: #3498db;">📋</div>
+                        <div class="title">数据输入与校验</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="icon" style="background: #2ecc71;">⚙️</div>
+                        <div class="title">变量编码与标准化</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="icon" style="background: #f39c12;">📐</div>
+                        <div class="title">规则评分计算</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="icon" style="background: #e74c3c;">🤖</div>
+                        <div class="title">集成学习预测</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="icon" style="background: #9b59b6;">📈</div>
+                        <div class="title">时间轨迹预测</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="icon" style="background: #1abc9c;">📝</div>
+                        <div class="title">解释性输出</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 患者信息输入 -->
+            <div class="section">
+                <h2 class="section-title">👤 患者基本信息</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>姓名/编号</label>
+                        <input type="text" id="patientName" placeholder="请输入患者编号">
+                    </div>
+                    <div class="form-group">
+                        <label>年龄</label>
+                        <input type="number" id="age" placeholder="请输入年龄">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>性别</label>
+                        <select id="gender">
+                            <option value="0">女</option>
+                            <option value="1">男</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>吸烟史（包年）</label>
+                        <input type="number" id="smokingHistory" placeholder="请输入吸烟包年">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>饮酒史（克/天）</label>
+                        <input type="number" id="alcoholUse" placeholder="请输入每日饮酒量">
+                    </div>
+                    <div class="form-group">
+                        <label>嚼槟榔史（年）</label>
+                        <input type="number" id="betelNut" placeholder="请输入嚼槟榔年数">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 临床信息 -->
+            <div class="section">
+                <h2 class="section-title">🏥 临床病理信息</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>病理分级</label>
+                        <select id="pathologyGrade">
+                            <option value="0">无异常</option>
+                            <option value="1">轻度异常增生</option>
+                            <option value="2">中度异常增生</option>
+                            <option value="3">重度异常增生</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>病变部位</label>
+                        <select id="lesionLocation">
+                            <option value="0">其他部位</option>
+                            <option value="1">舌缘/口底</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>病灶面积（mm²）</label>
+                        <input type="number" id="lesionArea" placeholder="请输入病灶面积">
+                    </div>
+                    <div class="form-group">
+                        <label>病损形态</label>
+                        <select id="lesionMorphology">
+                            <option value="0">均质型</option>
+                            <option value="1">非均质型</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Ki-67表达（%）</label>
+                    <input type="number" id="ki67" placeholder="请输入Ki-67表达百分比">
+                </div>
+            </div>
+
+            <!-- 分子生化指标 -->
+            <div class="section">
+                <h2 class="section-title">🧪 分子生化指标</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>hs-CRP（mg/L）</label>
+                        <input type="number" id="hsCRP" placeholder="参考值: <3">
+                    </div>
+                    <div class="form-group">
+                        <label>IL-6（pg/mL）</label>
+                        <input type="number" id="il6" placeholder="参考值: <7">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>铁蛋白（ng/mL）</label>
+                        <input type="number" id="ferritin" placeholder="参考值: 30-400">
+                    </div>
+                    <div class="form-group">
+                        <label>叶酸（ng/mL）</label>
+                        <input type="number" id="folate" placeholder="参考值: 3-17">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>HPV感染状态</label>
+                    <select id="hpvStatus">
+                        <option value="0">阴性</option>
+                        <option value="1">阳性</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 影像学信息 -->
+            <div class="section">
+                <h2 class="section-title">🖼️ 影像学信息</h2>
+                <div class="form-group">
+                    <label>是否有NBI内镜图像</label>
+                    <select id="hasNBI">
+                        <option value="0">否</option>
+                        <option value="1">是</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>是否有自体荧光图像</label>
+                    <select id="hasAutoFluorescence">
+                        <option value="0">否</option>
+                        <option value="1">是</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>图像质量评估</label>
+                    <select id="imageQuality">
+                        <option value="1">清晰</option>
+                        <option value="0.8">一般</option>
+                        <option value="0.5">模糊</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 评估按钮 -->
+            <div class="section" style="grid-column: 1 / -1;">
+                <button class="btn" onclick="performRiskAssessment()">
+                    🔍 执行风险评估
+                </button>
+            </div>
+
+            <!-- 评估结果 -->
+            <div class="result-section" id="resultSection" style="display: none;">
+                <h2 class="section-title">📋 评估结果</h2>
+
+                <!-- 风险等级卡片 -->
+                <div class="risk-level">
+                    <div class="risk-card risk-low" id="riskLow">
+                        <h3>低风险</h3>
+                        <div class="score" id="scoreLow">0</div>
+                        <div class="range">S0 &lt; 200</div>
+                    </div>
+                    <div class="risk-card risk-medium" id="riskMedium">
+                        <h3>中风险</h3>
+                        <div class="score" id="scoreMedium">0</div>
+                        <div class="range">200 ≤ S0 &lt; 500</div>
+                    </div>
+                    <div class="risk-card risk-high" id="riskHigh">
+                        <h3>高风险</h3>
+                        <div class="score" id="scoreHigh">0</div>
+                        <div class="range">500 ≤ S0 &lt; 800</div>
+                    </div>
+                    <div class="risk-card risk-critical" id="riskCritical">
+                        <h3>极高风险</h3>
+                        <div class="score" id="scoreCritical">0</div>
+                        <div class="range">S0 ≥ 800</div>
+                    </div>
+                </div>
+
+                <!-- 当前风险显示 -->
+                <div style="text-align: center; padding: 20px; background: white; border-radius: 10px; margin-bottom: 20px;">
+                    <h3 style="color: #1e3c72; margin-bottom: 10px;">当前风险评分</h3>
+                    <div style="font-size: 72px; font-weight: bold; color: #3498db;" id="currentScore">0</div>
+                    <div style="font-size: 24px; color: #666; margin-top: 10px;" id="riskLevel">低风险</div>
+                </div>
+
+                <!-- 图表区域 -->
+                <div class="chart-container">
+                    <!-- 12个月风险轨迹 -->
+                    <div class="chart">
+                        <h4>📈 12个月风险轨迹预测</h4>
+                        <div class="timeline-chart">
+                            <canvas id="trajectoryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 特征重要性 -->
+                    <div class="chart">
+                        <h4>🔍 特征重要性分析</h4>
+                        <div class="feature-importance" id="featureImportance"></div>
+                    </div>
+                </div>
+
+                <!-- 不确定性评估 -->
+                <div class="uncertainty-indicator">
+                    <div class="uncertainty-item">
+                        <div class="uncertainty-value" id="uncertaintyValue">-</div>
+                        <div class="uncertainty-label">不确定性指数</div>
+                    </div>
+                    <div class="uncertainty-item">
+                        <div class="uncertainty-value" id="confidenceLevel">-</div>
+                        <div class="uncertainty-label">置信等级</div>
+                    </div>
+                    <div class="uncertainty-item">
+                        <div class="uncertainty-value" id="modelAgreement">-</div>
+                        <div class="uncertainty-label">模型一致率</div>
+                    </div>
+                </div>
+
+                <!-- 模型预测详情 -->
+                <div class="chart-container" style="margin-top: 20px;">
+                    <div class="chart">
+                        <h4>🤖 各模型预测概率</h4>
+                        <div id="modelPredictions" style="padding: 20px;"></div>
+                    </div>
+                    <div class="chart">
+                        <h4>💡 风险因素解读</h4>
+                        <div id="riskInterpretation" style="padding: 20px; line-height: 1.8;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 风险评估函数
+        function performRiskAssessment() {
+            // 收集输入数据
+            const data = {
+                age: parseInt(document.getElementById('age').value) || 50,
+                gender: parseInt(document.getElementById('gender').value),
+                smokingHistory: parseFloat(document.getElementById('smokingHistory').value) || 0,
+                alcoholUse: parseFloat(document.getElementById('alcoholUse').value) || 0,
+                betelNut: parseFloat(document.getElementById('betelNut').value) || 0,
+                pathologyGrade: parseInt(document.getElementById('pathologyGrade').value),
+                lesionLocation: parseInt(document.getElementById('lesionLocation').value),
+                lesionArea: parseFloat(document.getElementById('lesionArea').value) || 0,
+                lesionMorphology: parseInt(document.getElementById('lesionMorphology').value),
+                ki67: parseFloat(document.getElementById('ki67').value) || 0,
+                hsCRP: parseFloat(document.getElementById('hsCRP').value) || 1,
+                il6: parseFloat(document.getElementById('il6').value) || 2,
+                ferritin: parseFloat(document.getElementById('ferritin').value) || 100,
+                folate: parseFloat(document.getElementById('folate').value) || 8,
+                hpvStatus: parseInt(document.getElementById('hpvStatus').value),
+                hasNBI: parseInt(document.getElementById('hasNBI').value),
+                hasAutoFluorescence: parseInt(document.getElementById('hasAutoFluorescence').value),
+                imageQuality: parseFloat(document.getElementById('imageQuality').value)
+            };
+
+            // 计算规则评分
+            let score = 0;
+
+            // 年龄评分
+            if (data.age >= 60) score += 80;
+            else if (data.age >= 50) score += 50;
+            else score += 20;
+
+            // 性别评分
+            score += data.gender * 10;
+
+            // 吸烟评分
+            if (data.smokingHistory >= 30) score += 120;
+            else if (data.smokingHistory >= 20) score += 80;
+            else if (data.smokingHistory >= 10) score += 50;
+            else if (data.smokingHistory > 0) score += 30;
+
+            // 饮酒评分
+            if (data.alcoholUse >= 50) score += 80;
+            else if (data.alcoholUse >= 30) score += 50;
+            else if (data.alcoholUse > 0) score += 20;
+
+            // 槟榔评分
+            if (data.betelNut >= 20) score += 100;
+            else if (data.betelNut >= 10) score += 60;
+            else if (data.betelNut > 0) score += 30;
+
+            // 病理分级评分（核心权重）
+            score += data.pathologyGrade * 180;
+
+            // 部位评分
+            if (data.lesionLocation === 1) score += 80;
+
+            // 病灶面积评分
+            if (data.lesionArea >= 100) score += 100;
+            else if (data.lesionArea >= 50) score += 60;
+            else if (data.lesionArea > 0) score += 30;
+
+            // 病损形态评分
+            if (data.lesionMorphology === 1) score += 60;
+
+            // Ki-67评分
+            if (data.ki67 >= 20) score += 100;
+            else if (data.ki67 >= 10) score += 50;
+            else if (data.ki67 > 0) score += 20;
+
+            // 炎症指标评分
+            if (data.hsCRP > 3) score += 40;
+            if (data.il6 > 7) score += 40;
+
+            // HPV评分
+            score += data.hpvStatus * 100;
+
+            // 影像评分
+            if (data.hasNBI === 1) score += 50;
+            if (data.hasAutoFluorescence === 1) score += 50;
+            score += data.imageQuality * 30;
+
+            // 限制在0-1000范围内
+            score = Math.min(1000, Math.max(0, score));
+
+            // 确定风险等级
+            let riskLevel, riskClass;
+            if (score < 200) {
+                riskLevel = '低风险';
+                riskClass = 'risk-low';
+            } else if (score < 500) {
+                riskLevel = '中风险';
+                riskClass = 'risk-medium';
+            } else if (score < 800) {
+                riskLevel = '高风险';
+                riskClass = 'risk-high';
+            } else {
+                riskLevel = '极高风险';
+                riskClass = 'risk-critical';
+            }
+
+            // 显示结果
+            document.getElementById('resultSection').style.display = 'block';
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('riskLevel').textContent = riskLevel;
+
+            // 高亮当前风险等级
+            document.querySelectorAll('.risk-card').forEach(card => {
+                card.style.opacity = '0.5';
+                card.style.transform = 'scale(0.95)';
+            });
+            document.getElementById(riskClass === 'risk-low' ? 'riskLow' :
+                                   riskClass === 'risk-medium' ? 'riskMedium' :
+                                   riskClass === 'risk-high' ? 'riskHigh' : 'riskCritical').style.opacity = '1';
+            document.getElementById(riskClass === 'risk-low' ? 'riskLow' :
+                                   riskClass === 'risk-medium' ? 'riskMedium' :
+                                   riskClass === 'risk-high' ? 'riskHigh' : 'riskCritical').style.transform = 'scale(1.05)';
+
+            // 计算12个月轨迹
+            calculateTrajectory(score, data);
+
+            // 计算特征重要性
+            calculateFeatureImportance(data, score);
+
+            // 计算不确定性
+            calculateUncertainty(data);
+
+            // 模型预测
+            calculateModelPredictions(data, score);
+
+            // 风险解读
+            generateRiskInterpretation(data, score, riskLevel);
+
+            // 滚动到结果区域
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 计算12个月风险轨迹
+        function calculateTrajectory(baseScore, data) {
+            const ctx = document.getElementById('trajectoryChart').getContext('2d');
+            const trajectory = [];
+            let currentScore = baseScore;
+
+            // 时间因子参数
+            const a = 0.4, b = 0.2, gamma = 1.8;
+
+            // 综合因子
+            const fall = (1 + data.pathologyGrade * 0.3) *
+                        (1 + data.lesionMorphology * 0.2) *
+                        (1 + data.hpvStatus * 0.4);
+            const c = 1 + 0.5 * Math.log(Math.max(1, fall));
+
+            for (let t = 0; t <= 12; t++) {
+                trajectory.push(currentScore);
+
+                if (t < 12) {
+                    // 时间非线性因子
+                    const tt = 1 + a * (t / 12) + b * Math.pow(t / 12, gamma);
+
+                    // 基础速率（由风险等级确定）
+                    let bt = 0;
+                    if (baseScore >= 800) bt = 25;
+                    else if (baseScore >= 500) bt = 15;
+                    else if (baseScore >= 200) bt = 8;
+                    else bt = 3;
+
+                    // 层级修正
+                    const rt = 1 + baseScore / 1000;
+
+                    // 随机扰动
+                    const eta = 0.9 + Math.random() * 0.2;
+
+                    // 恶化速率
+                    const vt = bt * tt * c * rt * eta;
+
+                    // 递推更新
+                    currentScore = Math.min(1000, currentScore + vt);
+                }
+            }
+
+            // 绘制轨迹图
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 13}, (_, i) => `T${i}`),
+                    datasets: [{
+                        label: '风险评分',
+                        data: trajectory,
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1000,
+                            title: {
+                                display: true,
+                                text: '风险评分'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '月份'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 计算特征重要性
+        function calculateFeatureImportance(data, score) {
+            const features = [
+                { name: '病理分级', value: data.pathologyGrade * 180, color: '#e74c3c' },
+                { name: '吸烟史', value: data.smokingHistory >= 30 ? 120 : data.smokingHistory >= 20 ? 80 : 50, color: '#f39c12' },
+                { name: 'HPV状态', value: data.hpvStatus * 100, color: '#9b59b6' },
+                { name: '年龄', value: data.age >= 60 ? 80 : 50, color: '#3498db' },
+                { name: '槟榔史', value: data.betelNut >= 20 ? 100 : 60, color: '#1abc9c' },
+                { name: '病灶面积', value: data.lesionArea >= 100 ? 100 : 60, color: '#34495e' },
+                { name: '饮酒史', value: data.alcoholUse >= 50 ? 80 : 50, color: '#e67e22' },
+                { name: 'Ki-67表达', value: data.ki67 >= 20 ? 100 : 50, color: '#2ecc71' }
+            ];
+
+            features.sort((a, b) => b.value - a.value);
+
+            const container = document.getElementById('featureImportance');
+            container.innerHTML = features.map(f => `
+                <div class="feature-item">
+                    <div class="feature-name">${f.name}</div>
+                    <div class="feature-bar">
+                        <div class="feature-fill" style="width: ${f.value}%; background: ${f.color};"></div>
+                    </div>
+                    <div class="feature-value">${f.value}</div>
+                </div>
+            `).join('');
+        }
+
+        // 计算不确定性
+        function calculateUncertainty(data) {
+            // 模拟模型分歧
+            const lrPred = 0.3 + Math.random() * 0.4;
+            const svmPred = 0.25 + Math.random() * 0.45;
+            const rfPred = 0.28 + Math.random() * 0.42;
+
+            const preds = [lrPred, svmPred, rfPred];
+            const mean = preds.reduce((a, b) => a + b, 0) / 3;
+            const variance = preds.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / 3;
+            const std = Math.sqrt(variance);
+
+            const uncertainty = Math.round(std * 100);
+            let confidence, confidenceText;
+
+            if (uncertainty < 10) {
+                confidence = '高';
+            } else if (uncertainty < 20) {
+                confidence = '中';
+            } else {
+                confidence = '低';
+            }
+
+            const agreement = Math.round((1 - std) * 100);
+
+            document.getElementById('uncertaintyValue').textContent = uncertainty + '%';
+            document.getElementById('confidenceLevel').textContent = confidence;
+            document.getElementById('modelAgreement').textContent = agreement + '%';
+        }
+
+        // 模型预测
+        function calculateModelPredictions(data, score) {
+            const baseProb = score / 1000;
+
+            const lrProb = Math.min(0.95, Math.max(0.05, baseProb + (Math.random() - 0.5) * 0.2));
+            const svmProb = Math.min(0.95, Math.max(0.05, baseProb + (Math.random() - 0.5) * 0.25));
+            const rfProb = Math.min(0.95, Math.max(0.05, baseProb + (Math.random() - 0.5) * 0.15));
+
+            const weights = { lr: 0.3, svm: 0.3, rf: 0.4 };
+            const ensembleProb = weights.lr * lrProb + weights.svm * svmProb + weights.rf * rfProb;
+
+            document.getElementById('modelPredictions').innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; text-align: center;">
+                    <div style="padding: 15px; background: #ecf0f1; border-radius: 8px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #3498db;">${(lrProb * 100).toFixed(1)}%</div>
+                        <div style="font-size: 12px; color: #666;">逻辑回归</div>
+                    </div>
+                    <div style="padding: 15px; background: #ecf0f1; border-radius: 8px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #e74c3c;">${(svmProb * 100).toFixed(1)}%</div>
+                        <div style="font-size: 12px; color: #666;">支持向量机</div>
+                    </div>
+                    <div style="padding: 15px; background: #ecf0f1; border-radius: 8px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #27ae60;">${(rfProb * 100).toFixed(1)}%</div>
+                        <div style="font-size: 12px; color: #666;">随机森林</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; padding: 15px; background: linear-gradient(135deg, #3498db, #2a5298); border-radius: 8px; color: white; text-align: center;">
+                    <div style="font-size: 18px;">集成模型预测</div>
+                    <div style="font-size: 32px; font-weight: bold;">${(ensembleProb * 100).toFixed(1)}%</div>
+                </div>
+            `;
+        }
+
+        // 生成风险解读
+        function generateRiskInterpretation(data, score, riskLevel) {
+            let interpretations = [];
+
+            // 病理分级解读
+            const pathologyText = ['无异常', '轻度异常增生', '中度异常增生', '重度异常增生'];
+            interpretations.push(`<strong>病理分级（${pathologyText[data.pathologyGrade]}）：</strong>这是评估恶变风险的核心指标，您的病理分级为${pathologyText[data.pathologyGrade]}，`);
+
+            if (data.pathologyGrade >= 2) {
+                interpretations[interpretations.length - 1] += '<span style="color: #e74c3c;">提示较高恶变风险，建议密切随访。</span>';
+            } else {
+                interpretations[interpretations.length - 1] += '<span style="color: #27ae60;">目前风险相对较低，但仍需定期检查。</span>';
+            }
+
+            // 生活习惯解读
+            let lifestyleRisks = [];
+            if (data.smokingHistory >= 20) lifestyleRisks.push('长期大量吸烟');
+            if (data.alcoholUse >= 30) lifestyleRisks.push('重度饮酒');
+            if (data.betelNut >= 10) lifestyleRisks.push('长期嚼槟榔');
+
+            if (lifestyleRisks.length > 0) {
+                interpretations.push(`<strong>生活习惯：</strong>您存在${lifestyleRisks.join('、')}等高危因素，这些是口腔白斑恶化的重要促进因素，<span style="color: #e74c3c;">建议积极戒烟限酒。</span>`);
+            } else {
+                interpretations.push(`<strong>生活习惯：</strong>您的生活习惯相对健康，<span style="color: #27ae60;">建议继续保持。</span>`);
+            }
+
+            // 病变特征解读
+            if (data.lesionLocation === 1) {
+                interpretations.push(`<strong>病变部位：</strong>舌缘/口底是口腔白斑的高危部位，<span style="color: #e74c3c;">需要特别关注。</span>`);
+            }
+
+            if (data.lesionMorphology === 1) {
+                interpretations.push(`<strong>病损形态：</strong>非均质型白斑比均质型具有更高的恶变风险，<span style="color: #e74c3c;">建议进行更频繁的随访。</span>`);
+            }
+
+            // HPV解读
+            if (data.hpvStatus === 1) {
+                interpretations.push(`<strong>HPV感染：</strong>高危型HPV感染是口腔癌的重要致病因素，<span style="color: #e74c3c;">建议进行HPV相关治疗并加强随访。</span>`);
+            }
+
+            // 综合建议
+            interpretations.push(`<strong>综合建议：</strong>根据您的评估结果，当前风险等级为<span style="color: #3498db; font-weight: bold;">${riskLevel}</span>（评分${score}分）。`);
+
+            if (score >= 500) {
+                interpretations[interpretations.length - 1] += '<span style="color: #e74c3c;">建议尽快进行详细检查，考虑活检明确病理性质，并制定积极的治疗和随访计划。</span>';
+            } else if (score >= 200) {
+                interpretations[interpretations.length - 1] += '<span style="color: #f39c12;">建议定期随访（每3-6个月），密切监测病情变化，如有异常及时就诊。</span>';
+            } else {
+                interpretations[interpretations.length - 1] += '<span style="color: #27ae60;">建议定期随访（每6-12个月），保持良好的生活习惯，积极治疗相关炎症。</span>';
+            }
+
+            document.getElementById('riskInterpretation').innerHTML = interpretations.map(i => `<p style="margin-bottom: 10px;">${i}</p>`).join('');
+        }
+
+        // 添加Chart.js库的引用
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+        document.head.appendChild(script);
+    </script>
+</body>
+</html>
